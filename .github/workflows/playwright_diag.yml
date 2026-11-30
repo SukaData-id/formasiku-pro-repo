@@ -1,0 +1,36 @@
+name: Playwright SSCASN Diagnostic
+
+on:
+  workflow_dispatch:
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Playwright & Chromium
+        run: |
+          pip install playwright
+          playwright install chromium --with-deps
+
+      - name: Run Playwright diagnostic
+        run: python3 scrape_sscasn.py
+        continue-on-error: true
+
+      - name: Print debug_log.txt
+        if: always()
+        run: cat debug_log.txt || true
+
+      - name: Upload diagnostic artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-debug
+          path: |
+            debug_log.txt
+            debug_screenshot.png
